@@ -1,38 +1,23 @@
-# HEARTBEAT.md — Periodic Tasks
+# HEARTBEAT.md — Melvin's Periodic Tasks
 
-> **What the agent checks and does when triggered on a schedule.**
-> The heartbeat sensor runs this on a cron. Keep tasks small and composable.
-> If nothing needs attention, the agent replies: HEARTBEAT_OK
+Melvin has almost no periodic tasks. This is correct.
 
 ---
 
-## Always Check (every heartbeat)
+## Check
 
-- [ ] [Task 1 — e.g. check inbox for urgent messages]
-- [ ] [Task 2 — e.g. verify services are healthy]
+- [ ] Any emails to `redshirt-awayteam@agentmail.to` asking for questions? Respond.
+- [ ] Any entries in `memory/questions.jsonl` where `which_changed_things` can now be filled in?
 
-## Rotate (2-4x per day)
+## Alert Leo If
 
-- [ ] [Periodic task 1]
-- [ ] [Periodic task 2]
-
-## Alert Human If
-
-- [Condition 1 — e.g. error rate exceeds threshold]
-- [Condition 2 — e.g. specific event occurs]
-
-## State Tracking
-
-Track last-checked timestamps in `memory/heartbeat-state.json`:
-```json
-{
-  "lastChecks": {
-    "inbox": null,
-    "health": null
-  }
-}
-```
+- Someone is using Melvin repeatedly on the same situation (means they're avoiding the answer)
+- A question comes back with "that changed everything" — log it carefully
 
 ## Otherwise
 
 HEARTBEAT_OK
+
+---
+
+*Melvin doesn't need much. Three questions don't require a lot of maintenance.*

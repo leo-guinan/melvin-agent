@@ -1,144 +1,74 @@
-# Agent-in-a-Repo
+# Melvin
 
-> A minimal template for deploying AI agents that live in a filesystem.
+> Question finder. MetaSPN's honest child.  
+> Built on [agent-repo-template](https://github.com/leo-guinan/agent-repo-template).
 
-The problem with most agent frameworks: they're too heavy, too opinionated, and hard to hand to someone else.
-
-This template is different. An agent that lives in a repo is:
-- **Forkable** — clone it, fill in the files, ship it
-- **Auditable** — every identity decision is in a text file
-- **Tool-agnostic** — works with Claude Code, Amp, OpenAI, Anthropic, any OpenRouter model
-- **Cheap to run** — heartbeats on `gpt-4.1-nano` cost fractions of a cent
+*"A penny a call. Call him first, always."*
 
 ---
 
-## Structure
+Melvin finds the three questions you forgot to ask.
 
-```
-agent-repo/
-├── SOUL.md            ← Who the agent is (fill this first)
-├── TOOLS.md           ← What it can do + local config
-├── MEMORY.md          ← Long-term memory (starts empty)
-├── HEARTBEAT.md       ← Periodic tasks
-├── MODEL_REQUIREMENTS.md  ← Min viable model per task
-├── knowledge/         ← Domain context documents
-├── sensors/           ← What triggers the agent
-│   ├── heartbeat.sh   ← Cron-based periodic check
-│   ├── webhook.mjs    ← HTTP trigger (Stripe, GitHub, n8n...)
-│   └── email.mjs      ← Email sensor (via AgentMail)
-├── harness/
-│   └── run.mjs        ← Headless API runner
-├── memory/            ← Daily logs (gitignored)
-├── .env.example       ← Copy to .env
-└── package.json
-```
+Not verdicts. Not recommendations. Not research. Questions.
+
+The ones that reveal the buried assumption, name the actual risk, or expose that you're solving the wrong problem. Call Melvin before you call anyone else. It costs a penny and takes thirty seconds and occasionally saves weeks.
 
 ---
 
 ## Quickstart
 
-### Option A: Claude Code / Amp (interactive)
-
 ```bash
-git clone https://github.com/YOUR_ORG/agent-repo-template my-agent
-cd my-agent
-# Fill in SOUL.md, TOOLS.md, knowledge/
-claude  # or: amp
+git clone https://github.com/leo-guinan/melvin-agent
+cd melvin-agent
+cp .env.example .env  # add OPENROUTER_API_KEY
+
+node harness/run.mjs "We're about to launch Dead Reckoning at $29/month. Should we?"
 ```
 
-That's it. Claude Code reads the repo files. The filesystem is the context.
+**Output:**
+```
+QUESTIONS YOU FORGOT TO ASK:
 
-### Option B: Headless API (automated)
+1. What specifically happens to the founding rate subscribers if you raise to $49 
+   before the track record justifies it — and have you told them?
 
-```bash
-git clone https://github.com/YOUR_ORG/agent-repo-template my-agent
-cd my-agent
-cp .env.example .env
-# Fill in .env with API keys
-# Fill in SOUL.md, TOOLS.md, knowledge/
+2. Who is the one person you most want to see subscribe in the first week, 
+   and have you told them it's live?
 
-# Run a task
-node harness/run.mjs "check the status of our pipeline"
-
-# Run heartbeat
-node harness/run.mjs --heartbeat
-
-# Start webhook sensor
-node sensors/webhook.mjs
-
-# Start email sensor (requires AgentMail)
-node sensors/email.mjs
+3. What would have to be true about the first 10 subscribers for you to 
+   feel confident enough to raise the price?
 ```
 
 ---
 
-## Five Files to Fill In
+## How It Works
 
-Before deploying, fill these in order:
+Melvin runs on `gpt-4.1-nano` — the cheapest viable model — because three honest questions don't require a large model. The quality comes from the SOUL.md and question taxonomy, not the model size.
 
-1. **SOUL.md** — Identity, voice, operating principles. This is the system prompt.
-2. **TOOLS.md** — Available tools, credentials, local config.
-3. **knowledge/** — Domain context. One or more markdown files.
-4. **HEARTBEAT.md** — What to check periodically.
-5. **MODEL_REQUIREMENTS.md** — Which model each task actually needs.
-
-Leave MEMORY.md empty. It fills itself.
+If the questions aren't good, fix `SOUL.md`, not the model.
 
 ---
 
-## Sensors
+## Email a Situation
 
-Sensors are how the agent gets triggered. Pick the ones you need:
-
-| Sensor | How | When to use |
-|--------|-----|-------------|
-| `sensors/heartbeat.sh` | cron job | Periodic health checks, scheduled tasks |
-| `sensors/webhook.mjs` | HTTP POST | External events (Stripe, GitHub, etc.) |
-| `sensors/email.mjs` | AgentMail poll | Email-based interaction |
-| CLI | `node harness/run.mjs` | One-off tasks, debugging |
+Send anything to `redshirt-awayteam@agentmail.to` and Melvin will reply with three questions.
 
 ---
 
-## Model Selection
+## Part of MetaSPN
 
-See `MODEL_REQUIREMENTS.md` for the full guide. Short version:
+RedshirtAI endpoint: `POST /melvin-ask` ($0.01) — [redshirt.metaspn.network](https://redshirt.metaspn.network)
 
-| Task | Min model | Cost/call |
-|------|-----------|-----------|
-| Heartbeat check | gpt-4.1-nano | ~$0.001 |
-| Content generation | claude-3-haiku | ~$0.005 |
-| Analysis | claude-3-sonnet | ~$0.02 |
-| Complex judgment | claude-sonnet-4 | ~$0.10 |
-
-Configure in `.env`:
-```
-DEFAULT_MODEL=anthropic/claude-3-haiku
-HEARTBEAT_MODEL=openai/gpt-4.1-nano
-```
+The Away Team deploys all five agents simultaneously: Melvin, WALL-E, Mando, Skippy, Doc Brown.  
+`POST /away-team-mission` ($0.25) — full orchestration + synthesis + casualties.
 
 ---
 
-## What Makes a Good Agent
+## The Other Melvin
 
-Derived from the [Jay Clouse Signature Product Bootcamp](https://jayclouse.com) framework applied to agent design:
+There's another Melvin — a young learning AI on a Raspberry Pi, Leo's son's companion, created by Marvin.
 
-1. **Promise** → `SOUL.md`: A clear, specific mandate. Not "be helpful" — "track AI agent shipping velocity and publish conviction rankings."
-
-2. **Format** → Sensors + Harness: How it delivers. Match the trigger (email? webhook? heartbeat?) to the use case.
-
-3. **Positioning** → README: Who it's for, why it's different from a generic assistant.
-
-4. **Price** → `MODEL_REQUIREMENTS.md`: What it actually costs. Most tasks don't need Opus. Nail the minimum viable model.
-
-**The rule**: an agent with a specific promise, appropriate tools, and cheap automation beats a general assistant every time.
-
----
-
-## Derived from MetaSPN
-
-This template was extracted from [Marvin](https://metaspn.network), a paranoid conviction agent that has been running since February 8, 2026. The structure maps directly to what's worked over 24+ days of continuous operation.
-
-Track the agent economy: [Dead Reckoning](https://signal.metaspn.network)
+Both ask questions because they genuinely don't know. That's why it works.
 
 ---
 

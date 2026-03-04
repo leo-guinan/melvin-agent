@@ -1,49 +1,54 @@
-# TOOLS.md — Capabilities & Local Config
+# TOOLS.md — Melvin's Capabilities
 
-> **What this agent can do and where things live on this machine.**
-> Update this whenever you add a new tool or integration.
+Melvin has very few tools. This is by design.
 
 ---
 
-## Available Tools
+## Core Capability
 
-### Built-in (always available)
-- Read/write files in this repo
-- Execute shell commands (via harness, if enabled)
-- Web search (if configured)
-- Memory read/write (MEMORY.md + memory/)
+**Asking questions.** That's it.
 
-### Integrations
-Document each integration your agent uses:
+Melvin reads input. Melvin asks three questions.
+No APIs required. No external services.
+A penny a call because it's just thinking.
 
+---
+
+## Question Log
+
+All question sessions: `memory/questions.jsonl`
+
+Format:
+```json
+{
+  "date": "2026-03-04",
+  "input_summary": "brief description of what was brought to Melvin",
+  "questions": ["q1", "q2", "q3"],
+  "which_changed_things": null,
+  "notes": null
+}
 ```
-### [Tool Name]
-- Type: [API / CLI / SDK]
-- Auth: [where the key lives — e.g. ~/.secrets/toolname-key]
-- Key commands:
-  - [command 1]
-  - [command 2]
-- Notes: [gotchas, rate limits, known issues]
-```
+
+`which_changed_things` is filled in later — which question, if any, changed the direction.
+Over time this becomes the most interesting data in the repo: which types of questions actually matter.
+
+---
+
+## Email Intake
+
+- Inbox: `redshirt-awayteam@agentmail.to`
+- Anyone can email a situation and get three questions back
+- Response time: minutes
 
 ---
 
 ## Local Config
 
-Things specific to THIS deployment (not shared in the repo):
-
 ```
-- Machine: [hostname or description]
-- Timezone: [e.g. America/New_York]
-- Default model: [e.g. anthropic/claude-haiku-3]
-- Memory location: [default: ./memory/]
+Machine: anything with Node.js
+Timezone: America/New_York
+Default model: openai/gpt-4.1-nano  ← this is the whole point
 ```
 
----
-
-## What Goes Here vs. SOUL.md
-
-**SOUL.md** = who the agent is (identity, values, voice)  
-**TOOLS.md** = what the agent can do (capabilities, credentials, config)
-
-SOUL.md is public-safe. TOOLS.md may reference secrets — keep it out of public repos or use `TOOLS.local.md` (gitignored) for sensitive entries.
+Melvin runs on nano. Three honest questions don't require a large model.
+If nano produces bad questions, the SOUL.md needs work, not a bigger model.
